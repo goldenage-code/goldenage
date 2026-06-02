@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>時代盛世定位測驗</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Georgia', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            /* 背景圖：讀取同資料夾的 bg.jpg */
+            background: url('bg.jpg') no-repeat center center fixed;
+            background-size: cover;
+        }
+
+        #quiz-box {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 40px;
+            border-radius: 5px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            width: 450px;
+            text-align: center;
+            border: 2px solid #5c4033;
+        }
+
+        button {
+            display: block; width: 100%; margin: 15px 0; padding: 15px;
+            cursor: pointer; background: #5c4033; color: white;
+            border: none; font-size: 16px; transition: 0.3s;
+        }
+        button:hover { background: #8b4513; }
+        
+        .result-img { width: 100%; height: 250px; object-fit: cover; border: 3px solid #5c4033; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-box">
+    <div id="content">
+        <h2>盛世格局測驗</h2>
+        <p>請以您卓越的眼光答題，定位您的盛世格局。</p>
+        <button onclick="start()">開始測驗</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "問題1：AI時代最不可或缺的能力？", options: ["(A) 人類獨有的思維與批判力", "(B) 應用與整合能力", "(C) AI工程能力"] },
+        { q: "問題2：您對盛世的定義？", options: ["(A) 創新、改革、翻轉", "(B) 獨大、巔峰、強韌", "(C) 繁榮、昌盛、太平"] },
+        { q: "問題3：領軍領域正面臨？", options: ["(A) 危機", "(B) 轉機", "(C) 兩者都有", "(D) 兩者都沒有"] }
+    ];
+    
+    // 修改後的圖片路徑，直接讀取同資料夾檔案
+    const groups = [
+        { name: "康雍乾盛世組", img: "c.jpg" },
+        { name: "日不落帝國組", img: "en.jpg" },
+        { name: "明治維新組", img: "jp.jpg" },
+        { name: "大美盛世組", img: "us.jpg" }
+    ];
+
+    let step = 0, score = 0;
+
+    function start() { showQuestion(); }
+
+    function showQuestion() {
+        if(step < questions.length) {
+            let html = `<h3>${questions[step].q}</h3>`;
+            questions[step].options.forEach((opt, i) => {
+                html += `<button onclick="next(${i})">${opt}</button>`;
+            });
+            document.getElementById('content').innerHTML = html;
+        } else {
+            showResult();
+        }
+    }
+
+    function next(i) { score += i; step++; showQuestion(); }
+
+    function showResult() {
+        let taken = JSON.parse(localStorage.getItem('taken') || '[]');
+        let idx = score % 4;
+        while(taken.includes(groups[idx].name) && taken.length < 4) idx = (idx + 1) % 4;
+        
+        let res = groups[idx];
+        taken.push(res.name);
+        localStorage.setItem('taken', JSON.stringify(taken));
+
+        document.getElementById('content').innerHTML = `
+            <h2>${res.name}</h2>
+            <img class="result-img" src="${res.img}">
+            <button onclick="location.reload()">重新測驗</button>
+        `;
+    }
+</script>
+</body>
+</html>
